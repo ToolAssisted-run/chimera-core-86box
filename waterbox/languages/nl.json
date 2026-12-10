@@ -53,7 +53,7 @@
 		"setting.video": "Videokaart",
 		"setting.video.about": "De grafische kaart. CGA, MDA en Hercules tekenen tekst met de tekenset-ROM van IBM; EGA en VGA hebben een eigen BIOS. Elke kaart heeft haar ROM-bestand nodig. Het hoort bij de machine, dus een film heeft dezelfde waarde nodig.",
 		"slot.cdrom": "CD-ROM",
-		"slot.cdrom.help": "Een kopie van een cd: een ISO, of een cue-bestand met zijn sporen (data en audio). Het station is het tweede station op de harde-schijfcontroller, dus in de instelling Harde-schijfcontroller moet een controller gekozen zijn. Uw bestand wordt nooit veranderd.",
+		"slot.cdrom.help": "Een kopie van een cd: een ISO, of een cue-bestand met zijn sporen (data en audio). Tot 16 schijven: de eerste zit bij het aanzetten in het station, en de knop 'CD Swap' plaatst de volgende, in deze volgorde, en daarna weer de eerste. Het station is het tweede station op de harde-schijfcontroller, dus in de instelling Harde-schijfcontroller moet een controller gekozen zijn. Uw bestand wordt nooit veranderd.",
 		"slot.floppy_a": "Diskettes (station A:)",
 		"slot.floppy_a.help": "Schijfkopieën voor station A:. De eerste zit in het station wanneer de machine start. Uw bestanden worden nooit veranderd: wat de machine schrijft, blijft in haar geheugen en in haar standen.",
 		"slot.floppy_b": "Diskettes (station B:)",

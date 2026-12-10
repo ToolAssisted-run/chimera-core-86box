@@ -53,7 +53,7 @@
 		"setting.video": "Kartu video",
 		"setting.video.about": "Kartu grafis. CGA, MDA, dan Hercules menggambar teks dengan ROM karakter IBM; EGA dan VGA punya BIOS sendiri. Masing-masing memerlukan berkas ROM-nya. Ini bagian dari mesin, jadi sebuah film memerlukan nilai yang sama.",
 		"slot.cdrom": "CD-ROM",
-		"slot.cdrom.help": "Image CD: sebuah ISO, atau cue sheet beserta treknya (data dan audio). Drive-nya adalah drive kedua pada pengendali cakram keras, jadi sebuah pengendali harus dipilih di pengaturan Pengendali cakram keras. Berkas Anda tidak pernah diubah.",
+		"slot.cdrom.help": "Image CD: sebuah ISO, atau cue sheet beserta treknya (data dan audio). Hingga 16 cakram: yang pertama ada di drive saat dinyalakan, dan tombol CD Swap memasukkan yang berikutnya, sesuai urutan ini, lalu yang pertama lagi. Drive-nya adalah drive kedua pada pengendali cakram keras, jadi sebuah pengendali harus dipilih di pengaturan Pengendali cakram keras. Berkas Anda tidak pernah diubah.",
 		"slot.floppy_a": "Disket (penggerak A:)",
 		"slot.floppy_a.help": "Image disket untuk penggerak A:. Yang pertama ada di penggerak saat mesin mulai. Berkas Anda tidak pernah diubah: apa yang ditulis mesin tetap di memorinya dan di state-nya.",
 		"slot.floppy_b": "Disket (penggerak B:)",

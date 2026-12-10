@@ -433,6 +433,68 @@ else
 	fi
 fi
 
+# ------------------------------------------------ 6a2. CD Swap
+# Two small discs made here (tests/cd/make-iso.py: ISO 9660, one file,
+# MARKER.TXT, "A..." on one and "B..." on the other), both in the project's
+# cdrom slot, and the CD Swap test's floppy (tests/boot-probe/cdswap.asm),
+# which every eight BIOS ticks asks the drive TEST UNIT READY, counts the
+# NOT READY and UNIT ATTENTION answers (with REQUEST SENSE), and reads
+# MARKER.TXT, keeping at 0600h what it found. It starts at about frame 2090.
+# CD Swap is pressed at frames 2420 and 2690, while the drive is idle: the
+# disc read is A, then B, then A again, and each swap is told to the machine
+# as 86Box's own media menu tells it (the drive answers NOT READY, then UNIT
+# ATTENTION: one more of each a swap than the run without them, which has
+# the one UNIT ATTENTION of the disc put in at power-on).
+sd="$work/cdswap"; mkdir -p "$sd"
+python3 "$root/tests/cd/make-iso.py" "$sd/discA.iso" CDSWAP_A "A: test disc A" \
+	&& python3 "$root/tests/cd/make-iso.py" "$sd/discB.iso" CDSWAP_B "B: test disc B"
+sw=$(python3 -c "import json, sys; print(json.load(open(sys.argv[1]))['input']['buttons'].index('CD Swap'))" "$cfg")
+swframes=3000
+swrun="$xi_base --set sound=none --file floppy_a=$work/probe/cdswap.img --file hdd=$work/hdd10.img"
+swone="$swrun --file cdrom=$sd/discA.iso --frames $swframes"
+swrun="$swone --file cdrom=$sd/discB.iso"
+swaps="--key 2420:2:$sw --key 2690:2:$sw"
+native_run $swrun $swaps --dump-ram "$sd/native.ram" --digests "$sd/native.dig" > "$sd/native.txt"
+native_run $swrun --dump-ram "$sd/noswap.ram" --digests "$sd/noswap.dig" > /dev/null
+# one CD: the button does nothing, and the run is the one without it
+native_run $swone $swaps --digests "$sd/one-pressed.dig" > /dev/null
+native_run $swone --digests "$sd/one.dig" > /dev/null
+"$rw" "$wbx" "$cfg" $swrun $swaps --dump-ram "$sd/wbx.ram" --digests "$sd/wbx.dig" > "$sd/wbx.txt" 2> "$sd/wbx.err"
+"$rw" "$wbx" "$cfg" $swrun $swaps --rerecord --dump-ram "$sd/rerecord.ram" > "$sd/rerecord.txt" 2> "$sd/rerecord.err"
+"$rw" "$wbx" "$cfg" $swrun $swaps --save-state "$sd/mid.state" --at 2550 > /dev/null 2>&1
+"$rw" "$wbx" "$cfg" $swrun $swaps --state "$sd/mid.state" --dump-ram "$sd/session.ram" > "$sd/session.txt" 2> "$sd/session.err"
+swres=$(python3 - "$sd" 2420 <<'PY'
+import struct, sys
+d, first = sys.argv[1], int(sys.argv[2])
+def block(name):
+    r = open("%s/%s.ram" % (d, name), "rb").read()
+    if r[0x60c:0x610] != b"CDS1":
+        return None
+    marker, result, nr, ua, reads, n = struct.unpack_from("<BBHHHB", r, 0x600)
+    return r[0x610:0x610 + n].decode("latin-1"), nr, ua
+dig = lambda name: open("%s/%s.dig" % (d, name)).read().splitlines()
+w, n = block("native"), block("noswap")
+before = dig("native")[:first - 1] == dig("noswap")[:first - 1]
+after = dig("native")[first - 1:] != dig("noswap")[first - 1:]
+ok = w is not None and n is not None and w[0] == "ABA" and n[0] == "A" and w[1] == n[1] + 2 and w[2] == n[2] + 2 \
+    and before and after
+print("%s read %s, NOT READY %s, UNIT ATTENTION %s; without the swaps %s, %s, %s; the frames before the first swap "
+      "the same: %s" % ("ok" if ok else "bad", *(w or ("?",) * 3), *(n or ("?",) * 3), before))
+PY
+)
+if [ "${swres%% *}" = ok ] && [ -s "$sd/one.dig" ] && cmp -s "$sd/one.dig" "$sd/one-pressed.dig"; then
+	report PASS "CD Swap: A, then B, then A" "${swres#ok }; one CD: a press changes nothing"
+else
+	report FAIL "CD Swap: A, then B, then A" "${swres#bad }; one CD pressed == not: $(cmp -s "$sd/one.dig" "$sd/one-pressed.dig" && echo yes || echo no)"
+fi
+if [ -s "$sd/wbx.dig" ] && cmp -s "$sd/native.dig" "$sd/wbx.dig" && cmp -s "$sd/native.ram" "$sd/wbx.ram" \
+   && [ "$(tail -1 "$sd/rerecord.txt")" = "$(tail -1 "$sd/wbx.txt")" ] && cmp -s "$sd/rerecord.ram" "$sd/wbx.ram" \
+   && [ "$(tail -1 "$sd/session.txt")" = "$(tail -1 "$sd/wbx.txt")" ] && cmp -s "$sd/session.ram" "$sd/wbx.ram"; then
+	report PASS "CD Swap: sandbox == native, and states" "$swframes frames, two swaps: every frame the same; a state before every frame; a state at frame 2550, between the swaps, in another process"
+else
+	report FAIL "CD Swap: sandbox == native, and states" "see build/gate/cdswap"
+fi
+
 # ------------------------------------------------- 6b. a real system: FreeDOS
 # FreeDOS 1.3's boot floppy (GPL; "FD13-FloppyEdition.zip", 144m/x86BOOT.img,
 # from freedos.org), named by its SHA-1, on the free Xi 8088 at 4.77 MHz: it
@@ -1049,6 +1111,31 @@ PY
 		fi
 	else
 		report FAIL "a project runs through the engine" "$(tail -1 "$pj/make.log" "$pj/run.log" | tr '\n' ' ')"
+	fi
+fi
+# A project with the CD Swap test's floppy and both discs in the cdrom slot,
+# and a movie pressing CD Swap at frames 2420 and 2690 (the package's own
+# declaration names the button): chimera-run's memory at the end is the
+# sandbox runner's, and the test read A, then B, then A.
+if [ -x "$crun" ] && [ -s "$sd/discB.iso" ]; then
+	cj="$work/cdswap-project"; mkdir -p "$cj"
+	cp "$work/probe/cdswap.img" "$work/hdd10.img" "$sd/discA.iso" "$sd/discB.iso" "$cj/"
+	python3 "$here/tests/make-movie.py" "$pkg" $swframes --key 2420:2:$sw --key 2690:2:$sw > "$cj/movie.txt"
+	fwb=machines_xi8088_bios-xi8088-128k.bin; fwf=video_mda_mda.rom
+	if "$crun" --new-project "$cj/p.chimeraProject" "$pkg" --file "floppy_a=$cj/cdswap.img" --file "hdd=$cj/hdd10.img" \
+		--file "cdrom=$cj/discA.iso" --file "cdrom=$cj/discB.iso" --movie "$cj/movie.txt" \
+		--settings '{"machine": "xi8088 - [8088] Xi8088", "video": "cga - IBM CGA", "memoryKB": 640, "sound": "none - None", "mouse": "msserial - Microsoft Serial Mouse", "joystick": "2axis_2button - 2-axis, 2-button joystick(s)", "hardDiskController": "xtide - PC/XT XTIDE"}' \
+		--firmware "$fwb=$roms/$fwb" --firmware "$fwf=$roms/$fwf" > "$cj/make.log" 2>&1 \
+	   && "$crun" --project "$cj/p.chimeraProject" "$pkg" --firmware "$fwb=$roms/$fwb" --firmware "$fwf=$roms/$fwf" \
+		--frames $swframes --dump "System RAM=$cj/engine.ram" > "$cj/run.log" 2>&1; then
+		seen=$(python3 -c "import sys; r=open(sys.argv[1],'rb').read(); print(r[0x610:0x610+r[0x608]].decode('latin-1'))" "$cj/engine.ram" 2>/dev/null)
+		if cmp -s "$cj/engine.ram" "$sd/wbx.ram" && [ "$seen" = ABA ]; then
+			report PASS "CD Swap through the engine" "chimera-run --project: two CDs in the slot, a movie pressing CD Swap twice; the memory is the sandbox runner's; read A, B, A"
+		else
+			report FAIL "CD Swap through the engine" "read '$seen'; memory the sandbox runner's: $(cmp -s "$cj/engine.ram" "$sd/wbx.ram" && echo yes || echo no) (see build/gate/cdswap-project)"
+		fi
+	else
+		report FAIL "CD Swap through the engine" "$(tail -1 "$cj/make.log" "$cj/run.log" | tr '\n' ' ')"
 	fi
 fi
 win="$chimera_root/build/meson-linux/source/ui/chimera"

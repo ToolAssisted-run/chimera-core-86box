@@ -41,6 +41,8 @@ NAMES = [
     "8088", "8087", "286", "287", "386", "486", "Pentium",
     # the ports and buses the boards have
     "IDE",
+    # the controller's buttons, as Chimera shows them
+    "CD Swap",
 ]
 # a name inside another name is not counted twice: "XT" in "PC/XT"
 APOS = "'’ʼ:"

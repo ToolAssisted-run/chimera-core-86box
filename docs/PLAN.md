@@ -243,6 +243,36 @@ package is unchanged and keeps the setting. A movie recorded with the
 recompiler on is not expected to play the same on aarch64; what Chimera
 does with a project that names the setting there was not tried.
 
+### Several CDs and a CD Swap button (user-decided, 2026-12-10)
+
+Chimera issue 789: a project held one CD image, so a game on two or more
+CDs could not be installed the normal way. The owner decided on 2026-12-10
+to build it as the QEMU core did for Chimera issue 760 (its docs/PLAN.md,
+"Several CDs and a second CD drive (2026-12-09)"):
+
+- **The `cdrom` slot takes up to 16 images** (it took one). The first is
+  in the drive at power-on, as before.
+- **A new button, CD Swap**, the last of the controller (after the second
+  stick's buttons, so no other button moves and the PCem core's order
+  stays a prefix of this one), puts the next image in the drive, and after
+  the last the first again. A press changes the disc once, at the start of
+  the frame, however long it is held. With one CD (or none) it does
+  nothing.
+- **The guest is told as a real drive tells it.** The swap is 86Box's own:
+  what its media menu does when a person picks another image for the
+  drive (`MediaMenu::cdromMount`): `cdrom_exit`, `cdrom_load`, and the
+  drive's insert callback. The ATAPI drive then answers NOT READY and then
+  UNIT ATTENTION ("medium may have changed"), which is what DOS's and
+  Windows' CD drivers look for.
+- **Which disc is in is machine memory**, so a savestate puts its own disc
+  back, in this process or another.
+- **A project with one CD or none keeps its exact machine**: 86Box is
+  given the same configuration as before, and the other discs are only
+  names until the button is pressed.
+
+The QEMU core also added a second CD drive; that is not part of this
+decision, and this core still has one CD drive.
+
 ## 3. Log
 
 ### 2026-10-31: the native reference, virtual time, the guest, states
@@ -1023,6 +1053,83 @@ The owner supplied two game disks for local tests (`PCBOX_ALLEYCAT`,
   through `chimera-run` or the window; Prince of Persia on an older
   machine (the IBM AT) or with EGA or CGA.
 
+### 2026-12-10: several CDs and CD Swap (Chimera issue 789)
+
+The owner's decision is in section 2, "Several CDs and a CD Swap button".
+
+- **What changed.** `file_slots.json`: the `cdrom` slot takes up to 16
+  files. `chimera-input.c`: a new last button, CD Swap (button 110; its
+  letter in a movie is C); a press changes the disc once, at the start of
+  the frame, whatever it was held for. `cinterface.c`: the slot's names
+  are kept in memory (`g_cdName`, `g_cdInserted`); 86Box is still given
+  only the first in its configuration, so the composed configuration of a
+  one-CD project is the same text as before. `chimera_cd_swap` does what
+  86Box's media menu does for another image: `cdrom_exit(0)`,
+  `cdrom_load(..., skip_insert)`, then the drive's `insert` callback (twice
+  when the drive was empty). The file of the disc taken out is closed and
+  the next one opened by name; miniBox keeps open descriptors and their
+  positions in every state, so a state loaded later reads from the right
+  file. The help text of the CD slot says it, in all 26 languages, and
+  `tools/check-names.py` now holds "CD Swap" so no table translates it.
+- **The test program.** `tests/boot-probe/cdswap.asm` (8088 code, a boot
+  floppy of the probe's shape) asks the XT-IDE card's ATAPI drive, every
+  eight BIOS ticks, TEST UNIT READY; on an error, REQUEST SENSE, counting
+  sense key 2 (NOT READY) and 6 (UNIT ATTENTION); when the drive is ready,
+  the volume descriptor, the root directory and MARKER.TXT. It keeps what
+  it found at 0000:0600 ("CDS1" at 060Ch). The discs are made by
+  `tests/cd/make-iso.py` (from the QEMU core, by the same author; Python
+  only, no xorriso). On the Xi 8088 with the XTIDE Universal BIOS it starts
+  at about frame 2090. It reads every eight ticks rather than every tick so
+  the drive is idle most of the time, as under a real CD driver: when it
+  read every tick, both swaps landed in the middle of a round, and the
+  READ that came next was answered UNIT ATTENTION without a NOT READY
+  first (86Box's ATAPI drive answers that way; it is not wrong, but it
+  showed only one of the two answers).
+- **New gate legs.** "CD Swap: A, then B, then A": two discs, CD Swap at
+  frames 2420 and 2690 of 3000, while the drive is idle. The program read
+  A, then B, then A; NOT READY 2 and UNIT ATTENTION 3, against 0 and 1
+  without the swaps (the 1 is the disc put in at power-on); the frames
+  before the first swap are the run without them; with one CD the same
+  presses change nothing (every frame the same as without them). "CD
+  Swap: sandbox == native, and states": every frame and the memory the
+  same in both builds, with a state saved and loaded before every frame,
+  and with a state saved at frame 2550 (between the swaps) and loaded by
+  another process. "CD Swap through the engine": a project made by
+  `chimera-run --new-project` with both discs and a movie pressing CD Swap
+  twice, played by `chimera-run`: System RAM is the sandbox runner's, and
+  the program read A, B, A.
+- **Broken on purpose, once each** (only the three new legs run, on the
+  gate's files): with the drive not told (no `insert` callback), the
+  program still read A, B, A but saw NOT READY 0 and UNIT ATTENTION 1, the
+  run without swaps' numbers, and "A, then B, then A" failed; with which
+  disc is in kept in memory no state carries (miniBox's invisible memory),
+  "sandbox == native, and states" failed: the process that loaded the
+  state of frame 2550 put disc B in again at the second swap and read A, B
+  (the state saved and loaded before every frame, in one process, still
+  read A, B, A, which is what that part cannot see); with the button
+  doing nothing, "A, then B, then A" and "through the engine" failed (the
+  program read only A). Under each break the legs not named passed, and
+  all three passed again with the code put back.
+- **Existing projects keep their machine.** The published code (main,
+  `03e4f01`) and this, both builds of each, on the same runs: the BIOS
+  screen (600 frames), the probe with keys, mouse and sticks (2500), the
+  probe with the test CD as a cue with its audio track (3000) and as an
+  ISO (2500): every frame's clock, cycles and picture, the sound and the
+  memory the same. A movie made with the published package (110 buttons)
+  plays with the new one (111) through `chimera-run --allow-core-mismatch`
+  with the same System RAM at frame 2500.
+- **Gate**, without the owner's content, against Chimera main `10fd3fa8`:
+  33 passed, 0 failed, 16 skipped (every leg that needs `FREEDOS_FLOPPY`,
+  `PCBOX_ROMS` or a game; they were not run). Chimera's contract tests 29
+  passed among them, and the window test 3 of 3 (its keys check includes
+  CD Swap, shipped unbound).
+- **Not tried**: a real CD driver (DOS's MSCDEX with a driver, Windows) or
+  a real game on several CDs: no such disc was used, so that DOS and
+  Windows notice the change rests on 86Box's drive answering as its own
+  media menu makes it answer; a swap during CD audio; cue sheets in the
+  swap (the code is the same path; only ISOs were swapped); the 486 and
+  Pentium boards' own IDE port.
+
 ## 4. Where this stands (2026-10-31, fifth round)
 
 Local repository `~/chimera-cores/86box`, no remote, not published (the
@@ -1086,8 +1193,9 @@ game legs were seen to). `XUB_SRC` is needed by every build; without
   `chimera-run` or the window.
 - The 486 and Pentium with more than 16 MB, EGA or a CD; other boards with
   the recompiler.
-- The sticks' axes; disc and disk swapping (only a slot's first file is in
-  its drive); CD audio through a sound card's mixer.
+- The sticks' axes; floppy swapping (only a floppy slot's first file is in
+  its drive; CDs swap since 2026-12-10, below); CD audio through a sound
+  card's mixer.
 - Windows (the same package; the frontend test on Windows was not run).
 
 **Next, in order**
@@ -1096,8 +1204,8 @@ game legs were seen to). `XUB_SRC` is needed by every build; without
    `build/tools/jwasm` (the owner running the one build command, or a
    permission rule for it; steps in "GLaBIOS, not built").
 2. Publishing, when the owner has reviewed the core.
-3. Disk and disc swapping: the slot lists exist, the drives take only the
-   first file.
+3. Floppy swapping: the slot lists exist, the drives take only the first
+   file. (CDs swap since 2026-12-10, in the log.)
 4. More machines, each with a test (an Award board is one row in the
    recording tool's `BOARDS` and a recording); the threaded video cards
    (S3, ViRGE, Voodoo, Matrox, Mach64) only after their command queues run

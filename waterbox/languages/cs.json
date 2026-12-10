@@ -53,7 +53,7 @@
 		"setting.video": "Grafická karta",
 		"setting.video.about": "Grafická karta. CGA, MDA a Hercules kreslí text pomocí znakové ROM od IBM; EGA a VGA mají vlastní BIOS. Každá potřebuje svůj soubor ROM. Je to součást stroje, takže film potřebuje stejnou hodnotu.",
 		"slot.cdrom": "CD-ROM",
-		"slot.cdrom.help": "Obraz CD: ISO nebo soubor cue s jeho stopami (data a zvuk). Mechanika je druhé zařízení na řadiči pevného disku, takže je třeba zvolit řadič v nastavení Řadič pevného disku. Váš soubor se nikdy nemění.",
+		"slot.cdrom.help": "Obraz CD: ISO nebo soubor cue s jeho stopami (data a zvuk). Až 16 disků: první je v mechanice po zapnutí a tlačítko „CD Swap“ vloží další, v tomto pořadí, a pak znovu první. Mechanika je druhé zařízení na řadiči pevného disku, takže je třeba zvolit řadič v nastavení Řadič pevného disku. Váš soubor se nikdy nemění.",
 		"slot.floppy_a": "Diskety (mechanika A:)",
 		"slot.floppy_a.help": "Obrazy disket pro mechaniku A:. První je v mechanice, když stroj startuje. Vaše soubory se nikdy nemění: co stroj zapíše, zůstává v jeho paměti a v jeho stavech.",
 		"slot.floppy_b": "Diskety (mechanika B:)",

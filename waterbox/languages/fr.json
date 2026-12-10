@@ -53,7 +53,7 @@
 		"setting.video": "Carte vidéo",
 		"setting.video.about": "La carte graphique. CGA, MDA et Hercules dessinent le texte avec la ROM de caractères d'IBM ; EGA et VGA ont leur propre BIOS. Chacune a besoin de son fichier ROM. Cela fait partie de la machine : un film a donc besoin de la même valeur.",
 		"slot.cdrom": "CD-ROM",
-		"slot.cdrom.help": "Une image de CD : un ISO, ou une feuille cue avec ses pistes (données et audio). Le lecteur est le second lecteur du contrôleur de disque dur : il faut donc choisir un contrôleur dans le réglage Contrôleur de disque dur. Votre fichier n'est jamais modifié.",
+		"slot.cdrom.help": "Une image de CD : un ISO, ou une feuille cue avec ses pistes (données et audio). Jusqu'à 16 disques : le premier est dans le lecteur à la mise sous tension, et le bouton « CD Swap » met le suivant, dans cet ordre, puis de nouveau le premier. Le lecteur est le second lecteur du contrôleur de disque dur : il faut donc choisir un contrôleur dans le réglage Contrôleur de disque dur. Votre fichier n'est jamais modifié.",
 		"slot.floppy_a": "Disquettes (lecteur A:)",
 		"slot.floppy_a.help": "Images de disquettes pour le lecteur A:. La première est dans le lecteur au démarrage de la machine. Vos fichiers ne sont jamais modifiés : ce que la machine écrit reste dans sa mémoire et dans ses états.",
 		"slot.floppy_b": "Disquettes (lecteur B:)",

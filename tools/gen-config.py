@@ -125,7 +125,8 @@ MNEMONICS = {
     "Joystick 1 Button 1": "1",
     "Joystick 1 Button 2": "2",
     "Joystick 2 Button 1": "1",
-    "Joystick 2 Button 2": "2"
+    "Joystick 2 Button 2": "2",
+    "CD Swap": "C"
 }
 AXES = [
     {
@@ -449,7 +450,8 @@ def main():
         'input': {
             'name': 'PC Keyboard, Mouse and Joysticks',
             '_comment': 'The PCem core\'s controller, name for name and in the same order: a 101/102-key '
-                        'keyboard, three mouse buttons and two gameport sticks of two buttons. Past 64 buttons, '
+                        'keyboard, three mouse buttons and two gameport sticks of two buttons; then CD Swap, '
+                        'which puts the next of the project\'s CDs in the drive. Past 64 buttons, '
                         'so every button rides SetButton. The order is waterbox/chimera-input.c\'s.',
             'buttons': buttons,
             'mnemonics': {b: MNEMONICS[b] for b in buttons},

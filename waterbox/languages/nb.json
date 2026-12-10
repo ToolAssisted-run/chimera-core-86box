@@ -53,7 +53,7 @@
 		"setting.video": "Skjermkort",
 		"setting.video.about": "Skjermkortet. CGA, MDA og Hercules tegner tekst med tegn-ROM fra IBM; EGA og VGA har sin egen BIOS. Hvert kort trenger sin ROM-fil. Den er en del av maskinen, så en film trenger den samme verdien.",
 		"slot.cdrom": "CD-ROM",
-		"slot.cdrom.help": "Et CD-bilde: en ISO-fil eller et cue-ark med sporene sine (data og lyd). Stasjonen er den andre stasjonen på harddiskkontrolleren, så en kontroller må velges i innstillingen Harddiskkontroller. Filen din endres aldri.",
+		"slot.cdrom.help": "Et CD-bilde: en ISO-fil eller et cue-ark med sporene sine (data og lyd). Opptil 16 plater: den første er i stasjonen når maskinen slås på, og knappen «CD Swap» setter inn den neste, i denne rekkefølgen, og så den første igjen. Stasjonen er den andre stasjonen på harddiskkontrolleren, så en kontroller må velges i innstillingen Harddiskkontroller. Filen din endres aldri.",
 		"slot.floppy_a": "Disketter (stasjon A:)",
 		"slot.floppy_a.help": "Diskettbilder for stasjon A:. Det første står i stasjonen når maskinen starter. Filene dine endres aldri: det maskinen skriver, blir i minnet dens og i tilstandene dens.",
 		"slot.floppy_b": "Disketter (stasjon B:)",

@@ -53,7 +53,7 @@
 		"setting.video": "Scheda video",
 		"setting.video.about": "La scheda grafica. CGA, MDA e Hercules disegnano il testo con la ROM dei caratteri IBM; EGA e VGA hanno un BIOS proprio. Ognuna ha bisogno del suo file ROM. Fa parte della macchina, quindi un filmato ha bisogno dello stesso valore.",
 		"slot.cdrom": "CD-ROM",
-		"slot.cdrom.help": "Un'immagine di CD: una ISO, o un file cue con le sue tracce (dati e audio). L'unità è la seconda unità del controller del disco fisso, quindi va scelto un controller nell'impostazione Controller del disco fisso. Il tuo file non viene mai modificato.",
+		"slot.cdrom.help": "Un'immagine di CD: una ISO, o un file cue con le sue tracce (dati e audio). Fino a 16 dischi: il primo è nell'unità all'accensione, e il pulsante «CD Swap» inserisce il successivo, in quest'ordine, poi di nuovo il primo. L'unità è la seconda unità del controller del disco fisso, quindi va scelto un controller nell'impostazione Controller del disco fisso. Il tuo file non viene mai modificato.",
 		"slot.floppy_a": "Dischi floppy (unità A:)",
 		"slot.floppy_a.help": "Immagini di dischi per l'unità A:. La prima è nell'unità quando la macchina si avvia. I tuoi file non vengono mai modificati: ciò che la macchina scrive resta nella sua memoria e nei suoi stati.",
 		"slot.floppy_b": "Dischi floppy (unità B:)",

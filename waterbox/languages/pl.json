@@ -53,7 +53,7 @@
 		"setting.video": "Karta graficzna",
 		"setting.video.about": "Karta graficzna. CGA, MDA i Hercules rysują tekst za pomocą ROM-u znaków IBM; EGA i VGA mają własny BIOS. Każda potrzebuje swojego pliku ROM. To część maszyny, więc film potrzebuje tej samej wartości.",
 		"slot.cdrom": "CD-ROM",
-		"slot.cdrom.help": "Obraz płyty CD: ISO albo arkusz cue z jego ścieżkami (dane i dźwięk). Napęd jest drugim urządzeniem na kontrolerze dysku twardego, więc w ustawieniu Kontroler dysku twardego trzeba wybrać kontroler. Twój plik nigdy nie jest zmieniany.",
+		"slot.cdrom.help": "Obraz płyty CD: ISO albo arkusz cue z jego ścieżkami (dane i dźwięk). Do 16 płyt: pierwsza jest w napędzie po włączeniu, a przycisk „CD Swap” wkłada następną, w tej kolejności, a potem znowu pierwszą. Napęd jest drugim urządzeniem na kontrolerze dysku twardego, więc w ustawieniu Kontroler dysku twardego trzeba wybrać kontroler. Twój plik nigdy nie jest zmieniany.",
 		"slot.floppy_a": "Dyskietki (stacja A:)",
 		"slot.floppy_a.help": "Obrazy dyskietek dla stacji A:. Pierwszy jest w stacji, gdy maszyna startuje. Twoje pliki nigdy nie są zmieniane: to, co maszyna zapisuje, zostaje w jej pamięci i w jej stanach.",
 		"slot.floppy_b": "Dyskietki (stacja B:)",

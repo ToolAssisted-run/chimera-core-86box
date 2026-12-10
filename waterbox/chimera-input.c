@@ -9,7 +9,9 @@
  * Levels, not events: the frontend says what is held this frame, and a key
  * whose state changed since the last frame is pressed or released in
  * 86Box's keyboard (keyboard_input), in the order of the table. What was
- * held is ordinary memory, so a state carries it.
+ * held is ordinary memory, so a state carries it. The last button, CD
+ * Swap, is not a key: pressed, it changes the CD in the drive
+ * (chimera_cd_swap, cinterface.c).
  */
 #include <math.h>
 #include <stdint.h>
@@ -66,9 +68,13 @@ static const chimera_button_t buttons[] = {
 	{ "Mouse Left", 0 }, { "Mouse Right", 0 }, { "Mouse Middle", 0 },
 	{ "Joystick 1 Button 1", 0 }, { "Joystick 1 Button 2", 0 },
 	{ "Joystick 2 Button 1", 0 }, { "Joystick 2 Button 2", 0 },
+	/* the last, after the PCem core's controller, so no other button
+	 * moves: the next of the project's CDs goes in the drive */
+	{ "CD Swap", 0 },
 };
 #define BUTTONS ((int)(sizeof buttons / sizeof buttons[0]))
-#define FIRST_NOT_KEY (BUTTONS - 7)
+#define FIRST_NOT_KEY (BUTTONS - 8)
+#define CD_SWAP (BUTTONS - 1)
 
 const char *chimera_button_name(int index) { return index >= 0 && index < BUTTONS ? buttons[index].name : NULL; }
 int chimera_button_count(void) { return BUTTONS; }
@@ -78,6 +84,9 @@ int chimera_button_count(void) { return BUTTONS; }
  * machine was last told */
 static uint8_t g_set[BUTTONS], g_packed[BUTTONS], g_down[0x200];
 static int g_axis[CHIMERA_AXES];
+/* whether CD Swap was held the frame before: a press changes the disc once,
+ * however long it is held */
+static uint8_t g_swapHeld;
 
 void chimera_set_button(int index, int state)
 {
@@ -164,6 +173,10 @@ void chimera_apply_input(int screenW, int screenH)
 	}
 	if (dx || dy)
 		mouse_scale(dx, dy);
+
+	if (held(CD_SWAP) && !g_swapHeld)
+		chimera_cd_swap();
+	g_swapHeld = (uint8_t)held(CD_SWAP);
 }
 
 /* ---------------------------------------------------------- joysticks

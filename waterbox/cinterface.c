@@ -32,6 +32,7 @@
 #include <86box/mouse.h>
 #include <86box/hdc.h>
 #include <86box/gameport.h>
+#include <86box/cdrom.h>
 #include "cpu.h"
 #include <86box/mouse.h>
 
@@ -288,6 +289,14 @@ static int refuse(const char *key, const char *what, const char *choices)
  * motherboard takes), for its memory domain */
 static long g_cardKB;
 
+/* The project's CDs (the cdrom slot holds up to 16), and the one in the
+ * drive. The first is in the drive at power-on, as when the slot held one;
+ * the CD Swap button puts in the next (chimera_cd_swap). Which one is in is
+ * ordinary memory, so a state puts its own disc back. */
+#define MAX_CDS 16
+static char g_cdName[MAX_CDS][256];
+static int g_cdCount, g_cdInserted;
+
 static int compose_cfg(void)
 {
 	char machineName[64], bios[64], cpu[64], fpu[32], video[64], sound[64];
@@ -418,8 +427,16 @@ static int compose_cfg(void)
 	cfg_add("fdd_01_type = %s\nfdd_02_type = %s\n", fddA, fddB);
 	/* the CD-ROM drive: an ATAPI drive, the second drive of the hard disk
 	 * controller (an XT-IDE card's first channel, slave), 86Box's own "86BOX
-	 * CD-ROM" at 8x. Its audio is made in place (patch 0007). */
-	if (wbx_slot_first("cdrom", slotCd, sizeof slotCd) && slotCd[0]) {
+	 * CD-ROM" at 8x. Its audio is made in place (patch 0007). 86Box is told
+	 * only the first disc, so a project with one CD is the machine it was;
+	 * the others wait for the CD Swap button. */
+	g_cdCount = 0;
+	g_cdInserted = 0;
+	while (g_cdCount < MAX_CDS && wbx_slot_name("cdrom", g_cdCount, g_cdName[g_cdCount], sizeof g_cdName[0]) &&
+	       g_cdName[g_cdCount][0])
+		g_cdCount++;
+	if (g_cdCount) {
+		snprintf(slotCd, sizeof slotCd, "%s", g_cdName[0]);
 		if (!strcmp(hdc, "none")) {
 			snprintf(g_loadError, sizeof g_loadError, "error.cdrom_needs_controller" TEXT_ARG "%s", slotCd);
 			return 0;
@@ -495,6 +512,39 @@ static void chimera_blit(int x, int y, int w, int h, int monitor_index)
 /* ------------------------------------------------------------ drives */
 
 void chimera_drive_activity(int tag, int active) { (void)tag; (void)active; }
+
+/* CD Swap: the next of the project's CDs goes in the drive, and after the
+ * last the first again, at the start of a frame. It is what 86Box's own
+ * media menu does when a person picks another image for the drive
+ * (MediaMenu::cdromMount, src/qt/qt_mediamenu.cpp): the disc comes out
+ * (cdrom_exit), the next is loaded (cdrom_load), and the drive is told the
+ * medium changed (its insert callback, twice when the drive was empty). An
+ * ATAPI drive then answers the guest's next TEST UNIT READY with NOT READY
+ * and the command after it with UNIT ATTENTION ("medium may have
+ * changed"; a READ that comes first gets UNIT ATTENTION at once), and GET
+ * EVENT STATUS NOTIFICATION reports new media: what DOS's and Windows' CD
+ * drivers look for. The image files stay mounted;
+ * the one that comes out is closed, and the descriptors that are open, with
+ * their positions, are in every state (miniBox's open-file table). */
+void chimera_cd_swap(void)
+{
+	cdrom_t *dev = &cdrom[0];
+	int next, was_empty;
+
+	if (g_cdCount < 2)
+		return;
+	next = (g_cdInserted + 1) % g_cdCount;
+	was_empty = cdrom_is_empty(0);
+	cdrom_exit(0);
+	memset(dev->image_path, 0, sizeof dev->image_path);
+	cdrom_load(dev, g_cdName[next], 1);
+	if (dev->insert) {
+		dev->insert(dev->priv);
+		if (was_empty)
+			dev->insert(dev->priv);
+	}
+	g_cdInserted = next;
+}
 
 /* ----------------------------------------------------------- the ABI */
 

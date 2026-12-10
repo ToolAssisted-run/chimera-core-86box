@@ -53,7 +53,7 @@
 		"setting.video": "Näytönohjain",
 		"setting.video.about": "Näytönohjain. CGA, MDA ja Hercules piirtävät tekstin IBM-yhtiön merkki-ROMilla; EGA- ja VGA-korteilla on oma BIOS. Jokainen tarvitsee ROM-tiedostonsa. Se on osa konetta, joten elokuva tarvitsee saman arvon.",
 		"slot.cdrom": "CD-ROM",
-		"slot.cdrom.help": "CD-levykuva: ISO-tiedosto tai cue-tiedosto raitoineen (data ja ääni). Asema on kiintolevyohjaimen toinen asema, joten ohjain on valittava asetuksessa Kiintolevyohjain. Tiedostoasi ei koskaan muuteta.",
+		"slot.cdrom.help": "CD-levykuva: ISO-tiedosto tai cue-tiedosto raitoineen (data ja ääni). Enintään 16 levyä: ensimmäinen on asemassa käynnistettäessä, ja CD Swap -painike vaihtaa asemaan seuraavan, tässä järjestyksessä, ja sitten taas ensimmäisen. Asema on kiintolevyohjaimen toinen asema, joten ohjain on valittava asetuksessa Kiintolevyohjain. Tiedostoasi ei koskaan muuteta.",
 		"slot.floppy_a": "Levykkeet (asema A:)",
 		"slot.floppy_a.help": "Levykevedokset asemalle A:. Ensimmäinen on asemassa, kun kone käynnistyy. Tiedostojasi ei koskaan muuteta: mitä kone kirjoittaa, jää sen muistiin ja sen tiloihin.",
 		"slot.floppy_b": "Levykkeet (asema B:)",

@@ -28,10 +28,11 @@ is the design log and ends with where the work stands.
   86Box's tables (`list-machines`). Do not edit it by hand.
 - `waterbox/languages/` - the texts a person reads, 26 languages.
 - `tests/free-bios/` - builds the free Xi 8088 BIOS. `tests/boot-probe/` -
-  the gate's boot floppy. `waterbox/xtide-bios/` - builds the XTIDE Universal
+  the gate's boot floppy, and the CD Swap test's (`cdswap.asm`). `waterbox/xtide-bios/` - builds the XTIDE Universal
   BIOS (GPL) for 86Box's two XT-IDE cards from source; the core carries
   those two ROMs (`embed.py` writes them into the build, SHA-1 checked). `tests/hdd-dos/` - makes a FreeDOS hard disk.
-  `tests/cd/` - makes the test CD (a data track and an audio track).
+  `tests/cd/` - makes the test CD (a data track and an audio track), and
+  `make-iso.py` the CD Swap test's small discs.
   `tests/dos-disk/` - makes FreeDOS floppies and hard disks with a test's
   files. `tests/keys.py` - typed text and keys as the runners' options;
   `tests/games/` - the input of the game tests.

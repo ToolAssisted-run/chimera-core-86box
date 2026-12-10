@@ -53,7 +53,7 @@
 		"setting.video": "Videokártya",
 		"setting.video.about": "A grafikus kártya. A CGA, az MDA és a Hercules az IBM karakter-ROM-jával rajzolja a szöveget; az EGA és a VGA kártyának saját BIOS-a van. Mindegyiknek kell a ROM-fájlja. A gép része, ezért egy filmnek ugyanez az érték kell.",
 		"slot.cdrom": "CD-ROM",
-		"slot.cdrom.help": "CD-kép: egy ISO vagy egy cue fájl a sávjaival (adat és hang). A meghajtó a merevlemez-vezérlő második meghajtója, ezért a Merevlemez-vezérlő beállításban vezérlőt kell választani. A fájlod sosem változik.",
+		"slot.cdrom.help": "CD-kép: egy ISO vagy egy cue fájl a sávjaival (adat és hang). Legfeljebb 16 lemez: bekapcsoláskor az első van a meghajtóban, a CD Swap gomb pedig a következőt teszi be, ebben a sorrendben, majd ismét az elsőt. A meghajtó a merevlemez-vezérlő második meghajtója, ezért a Merevlemez-vezérlő beállításban vezérlőt kell választani. A fájlod sosem változik.",
 		"slot.floppy_a": "Hajlékonylemezek (A: meghajtó)",
 		"slot.floppy_a.help": "Lemezképek az A: meghajtóhoz. Az első van a meghajtóban, amikor a gép elindul. A fájljaid sosem változnak: amit a gép ír, a memóriájában és az állapotaiban marad.",
 		"slot.floppy_b": "Hajlékonylemezek (B: meghajtó)",

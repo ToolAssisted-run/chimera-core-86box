@@ -3,10 +3,12 @@
     "Two floppy drives and a hard disk, and a CD-ROM drive. The frontend",
     "mounts every file read-only: what the machine writes to a disk is kept in",
     "the machine's memory (waterbox/chimera-overlay.c), so states carry it and",
-    "your file is never changed. Only the first file of a slot is in the drive:",
-    "swapping disks is not there yet. The CD-ROM drive is an ATAPI drive, the",
-    "second drive of the hard disk controller; its audio is made in place",
-    "(patch 0007)."
+    "your file is never changed. Only the first floppy of a slot is in its",
+    "drive: swapping floppies is not there yet. The CD-ROM drive is an ATAPI",
+    "drive, the second drive of the hard disk controller; its audio is made in",
+    "place (patch 0007). The cdrom slot takes up to 16 CDs: the first is in",
+    "the drive at power-on, and the CD Swap button puts in the next, in this",
+    "order, then the first again."
   ],
   "slots": [
     {
@@ -49,7 +51,7 @@
       "id": "cdrom",
       "title": "slot.cdrom",
       "min": 0,
-      "max": 1,
+      "max": 16,
       "formats": [
         "iso",
         "cue"

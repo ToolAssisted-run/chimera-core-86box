@@ -148,8 +148,10 @@ joystick buttons, lag frames), FM sound, virtual time and its negative
 control, the sandbox against the native reference, states (save and load
 before every frame, a stale state noticed, a state carried to another
 process), the CD-ROM drive (a disc it makes: data read, audio heard, the
-sandbox and states), FreeDOS from its floppy and from a hard disk (optional), a
-project through `chimera-run`, and the project in Chimera's window
+sandbox and states), CD Swap (two small discs made by `tests/cd/make-iso.py`,
+read by `tests/boot-probe/cdswap.asm`: A, then B, then A, through states
+too), FreeDOS from its floppy and from a hard disk (optional), a
+project through `chimera-run` (and one pressing CD Swap), and the project in Chimera's window
 (`waterbox/tests/run-frontend.sh`, headless). Before the machines: the
 texts, Chimera's text check and the name check (`tools/check-names.py`).
 

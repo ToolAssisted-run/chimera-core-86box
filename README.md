@@ -20,7 +20,8 @@ is a frontend for tool-assisted speedruns; this repository builds one file,
   writes stays in its memory and its states, and Emulator > Export Save
   Data gives the disks back as files; your own files are never changed.
 - A CD-ROM drive (an ISO, or a cue with data and audio tracks), the second
-  drive on the hard disk controller.
+  drive on the hard disk controller. A project can hold up to 16 CDs, for a
+  game on several discs: the CD Swap button puts the next one in the drive.
 - An AT's setup memory (its CMOS) is written from the settings when it is
   switched on, so the IBM AT and the two Award boards start without asking
   for F1. For the Award boards the core carries the default settings their

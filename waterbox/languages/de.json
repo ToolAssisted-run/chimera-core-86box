@@ -53,7 +53,7 @@
 		"setting.video": "Grafikkarte",
 		"setting.video.about": "Die Grafikkarte. CGA, MDA und Hercules zeichnen Text mit dem IBM-Zeichen-ROM; EGA und VGA haben ein eigenes BIOS. Jede braucht ihre ROM-Datei. Es gehört zur Maschine, also braucht ein Film denselben Wert.",
 		"slot.cdrom": "CD-ROM",
-		"slot.cdrom.help": "Ein CD-Abbild: eine ISO-Datei oder ein Cue-Sheet mit seinen Spuren (Daten und Audio). Das Laufwerk ist das zweite Laufwerk am Festplattencontroller, daher muss in der Einstellung Festplattencontroller einer gewählt sein. Ihre Datei wird nie verändert.",
+		"slot.cdrom.help": "Ein CD-Abbild: eine ISO-Datei oder ein Cue-Sheet mit seinen Spuren (Daten und Audio). Bis zu 16 Discs: Die erste liegt beim Einschalten im Laufwerk, und die Taste „CD Swap“ legt die nächste ein, in dieser Reihenfolge, danach wieder die erste. Das Laufwerk ist das zweite Laufwerk am Festplattencontroller, daher muss in der Einstellung Festplattencontroller einer gewählt sein. Ihre Datei wird nie verändert.",
 		"slot.floppy_a": "Disketten (Laufwerk A:)",
 		"slot.floppy_a.help": "Disketten-Abbilder für Laufwerk A:. Das erste liegt im Laufwerk, wenn die Maschine startet. Ihre Dateien werden nie verändert: Was die Maschine schreibt, bleibt in ihrem Speicher und in ihren Spielständen.",
 		"slot.floppy_b": "Disketten (Laufwerk B:)",

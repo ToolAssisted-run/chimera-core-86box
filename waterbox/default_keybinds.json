@@ -3,8 +3,8 @@
     "The PCem core's bindings, unchanged (the controllers are the same): a PC",
     "keyboard binds to the host's same key, the mouse's position axes to the host",
     "pointer's place in the window and its relative axes to its movement, and the",
-    "left button to the host's left button. The middle and right buttons and the",
-    "two gameport sticks ship unbound."
+    "left button to the host's left button. The middle and right buttons, the",
+    "two gameport sticks and CD Swap ship unbound."
   ],
   "AllTrollers": {
     "PC Keyboard, Mouse and Joysticks": {
@@ -113,7 +113,8 @@
       "Menu": "Apps",
       "Mouse Left": "WMouse L",
       "Mouse Right": "",
-      "Mouse Middle": ""
+      "Mouse Middle": "",
+      "CD Swap": ""
     }
   },
   "AllTrollersAnalog": {

@@ -57,6 +57,8 @@ void chimera_port_read(uint16_t port);
 const char *chimera_button_name(int index);
 int chimera_button_count(void);
 extern int chimera_input_read;
+/* the CD Swap button's press (cinterface.c): the next of the project's CDs */
+void chimera_cd_swap(void);
 
 enum { CHIMERA_STREAM_SOUND, CHIMERA_STREAM_MUSIC, CHIMERA_STREAM_WAVETABLE, CHIMERA_STREAM_CD,
        CHIMERA_STREAMS };

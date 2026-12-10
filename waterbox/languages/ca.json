@@ -53,7 +53,7 @@
 		"setting.video": "Targeta de vídeo",
 		"setting.video.about": "La targeta gràfica. CGA, MDA i Hercules dibuixen el text amb la ROM de caràcters d'IBM; EGA i VGA tenen una BIOS pròpia. Cadascuna necessita el seu fitxer ROM. Forma part de la màquina, així que una pel·lícula necessita el mateix valor.",
 		"slot.cdrom": "CD-ROM",
-		"slot.cdrom.help": "Una imatge de CD: una ISO, o un full cue amb les seves pistes (dades i àudio). La unitat és la segona unitat del controlador de disc dur, així que cal triar un controlador a l'ajust Controlador de disc dur. El vostre fitxer no es modifica mai.",
+		"slot.cdrom.help": "Una imatge de CD: una ISO, o un full cue amb les seves pistes (dades i àudio). Fins a 16 discos: el primer és a la unitat en engegar, i el botó «CD Swap» hi posa el següent, en aquest ordre, i després el primer de nou. La unitat és la segona unitat del controlador de disc dur, així que cal triar un controlador a l'ajust Controlador de disc dur. El vostre fitxer no es modifica mai.",
 		"slot.floppy_a": "Disquets (unitat A:)",
 		"slot.floppy_a.help": "Imatges de disc per a la unitat A:. La primera és a la unitat quan arrenca la màquina. Els vostres fitxers no es modifiquen mai: el que la màquina escriu es queda a la seva memòria i als seus estats.",
 		"slot.floppy_b": "Disquets (unitat B:)",
