@@ -84,17 +84,44 @@ own_tls=""
 for o in $(find "$guest" -name '*.o'); do
 	readelf -SW "$o" 2>/dev/null | grep -qE '\.t(data|bss)' && own_tls="$own_tls ${o#$guest/}"
 done
-if sh "$mb/source/guest/check-wbx.sh" "$guest/core.wbx" > "$work/check-wbx.log" 2>&1 \
+# On aarch64 a linked core.wbx is not finished until miniBox's
+# wbx-tp-rewrite.py has run on it, as build-package.sh runs it: it points the
+# thread-pointer reads at the machine's slot and turns into nops the
+# return-address signing that Ubuntu's libgcc brings (miniBox's MACHINE-SPEC,
+# "aarch64"; Chimera issue 721). check-wbx.sh refuses an aarch64 image that
+# has not been through it, so the image checked here is the one the package
+# carries. A second run changes nothing.
+: > "$work/check-wbx.log"
+rewrite=""
+if [ "$(uname -m)" != x86_64 ]; then
+	python3 "$mb/source/guest/wbx-tp-rewrite.py" "$guest/core.wbx" > "$work/tp-rewrite.log" 2>&1 \
+		|| rewrite="$(tail -1 "$work/tp-rewrite.log")"
+	cat "$work/tp-rewrite.log" >> "$work/check-wbx.log"
+fi
+if sh "$mb/source/guest/check-wbx.sh" "$guest/core.wbx" >> "$work/check-wbx.log" 2>&1 \
    && grep -q " clean " "$work/check-wbx.log" && [ -z "$own_tls" ] \
    && { ! grep -q "declares PT_TLS" "$work/check-wbx.log" || [ "$(uname -m)" = aarch64 ]; }; then
 	if grep -q "declares PT_TLS" "$work/check-wbx.log"; then
-		report PASS "core.wbx is sandbox-clean" "check-wbx: no %fs, nothing below rsp; thread locals only the aarch64 toolchain's ($((0x$(readelf -SW "$guest/core.wbx" | sed -n 's/.*\.tbss *NOBITS *[0-9a-f]* *[0-9a-f]* *\([0-9a-f]*\).*/\1/p'))) bytes)"
+		report PASS "core.wbx is sandbox-clean" "check-wbx: no %fs, nothing below rsp, no return-address signing; thread locals only the aarch64 toolchain's ($((0x$(readelf -SW "$guest/core.wbx" | sed -n 's/.*\.tbss *NOBITS *[0-9a-f]* *[0-9a-f]* *\([0-9a-f]*\).*/\1/p'))) bytes)"
 	else
 		report PASS "core.wbx is sandbox-clean" "check-wbx: no thread locals, no %fs, nothing below rsp"
 	fi
 else
+	# the reason: the core's own thread locals, else the rewrite's refusal,
+	# else check-wbx's first complaint, else thread locals in an x86_64 image
+	# (the TLS segment is added to the log for reading, not given as the
+	# reason)
+	if [ -n "$own_tls" ]; then
+		why="thread locals in:$own_tls"
+	elif [ -n "$rewrite" ]; then
+		why="$rewrite"
+	elif ! grep -q " clean " "$work/check-wbx.log"; then
+		why="$(grep -v -e "declares PT_TLS" -e "^wbx-tp-rewrite:" "$work/check-wbx.log" | head -1)"
+	else
+		why="thread locals in an $(uname -m) image"
+	fi
 	readelf -lW "$guest/core.wbx" | grep -E 'TLS' >> "$work/check-wbx.log" 2>&1
-	report FAIL "core.wbx is sandbox-clean" "${own_tls:+thread locals in:$own_tls; }$(tail -1 "$work/check-wbx.log")"
+	report FAIL "core.wbx is sandbox-clean" "$why (build/gate/check-wbx.log)"
 fi
 
 # ------------------------------------------------------------ the package

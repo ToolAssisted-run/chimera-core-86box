@@ -178,4 +178,7 @@ machine code for one CPU, and the guest is built for the CPU it is built on.
 A nightly carries both packages, `<id>-<version>-x86_64.chimeraCore` and
 `<id>-<version>-aarch64.chimeraCore`. On aarch64 the linked `core.wbx` goes
 through miniBox's `wbx-tp-rewrite.py`, which points its thread-pointer reads
-at the machine's slot.
+at the machine's slot and turns into nops (instructions that do nothing) the
+return-address signing that Ubuntu's libgcc brings. `build-package.sh` runs
+it, and so does the gate before it checks `core.wbx`: miniBox's
+`check-wbx.sh` refuses an aarch64 image that has not been through it.
