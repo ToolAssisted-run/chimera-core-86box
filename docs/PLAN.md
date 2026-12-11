@@ -1130,6 +1130,22 @@ The owner's decision is in section 2, "Several CDs and a CD Swap button".
   swap (the code is the same path; only ISOs were swapped); the 486 and
   Pentium boards' own IDE port.
 
+### 2026-12-11: Chimera's turbo states check, which this core passes
+
+Chimera's Turbo seek runs frames without drawing them
+(`SetRenderingEnabled(0)`) and stores states on the way; a core that keeps
+its picture or its drawing switch in memory a state holds then stores other
+bytes than when the same frames are played drawn, and TAStudio's state
+history check reports the states as bad. This core has no drawing switch
+(it exports no `SetRenderingEnabled`) and draws every frame, so nothing
+changes with Turbo. The owner decided that every core's test script runs
+Chimera's check for this (user-decided, 2026-12-10): the gate's engine
+project (the probe floppy and the hard disk on the free Xi 8088, 2500
+frames, its screen changing between frames 400 and 800 and again before
+2400) is played with `chimera-run --check-turbo-states 800,1600,2500`, and
+the states drawn and not drawn were the same bytes at all three (36 seconds
+for its four runs).
+
 ## 4. Where this stands (2026-10-31, fifth round)
 
 Local repository `~/chimera-cores/86box`, no remote, not published (the

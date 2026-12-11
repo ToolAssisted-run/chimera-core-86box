@@ -1136,6 +1136,16 @@ PY
 		else
 			report FAIL "save data: the disks export as they stand" "see build/gate/project/export"
 		fi
+		# A Turbo seek runs frames without drawing them and stores states on
+		# the way: each must be the same bytes as a state stored after the
+		# same frames drawn. The probe's screen changes as it runs.
+		"$crun" --project "$pj/p.chimeraProject" "$pkg" --firmware "$fwb=$roms/$fwb" --firmware "$fwf=$roms/$fwf" \
+			--check-turbo-states 800,1600,2500 > "$pj/turbo.log" 2>&1
+		if [ $? -eq 0 ] && [ "$(grep -c ': the same' "$pj/turbo.log")" = 3 ]; then
+			report PASS "Turbo stores the states play does" "chimera-run --check-turbo-states: frames 800, 1600 and 2500 of the project, drawn and not drawn, are the same bytes"
+		else
+			report FAIL "Turbo stores the states play does" "$(grep -m1 ': differs' "$pj/turbo.log" | cut -c14-) $(grep -m1 '^turbo-states   ' "$pj/turbo.log" | cut -c16-) (build/gate/project/turbo.log)"
+		fi
 	else
 		report FAIL "a project runs through the engine" "$(tail -1 "$pj/make.log" "$pj/run.log" | tr '\n' ' ')"
 	fi
