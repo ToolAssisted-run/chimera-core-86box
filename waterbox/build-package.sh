@@ -39,7 +39,7 @@ mb="$(cd "$mb" && pwd)"
 mkdir -p "$out"
 out="$(cd "$out" && pwd)"
 
-[ -n "${XUB_SRC:-}" ] || { echo "say where the XTIDE Universal BIOS r638 is: XUB_SRC=<folder> (waterbox/xtide-bios/xub.ref)" >&2; exit 2; }
+XUB_SRC="${XUB_SRC:-$root/extern/xub-r638}"
 XUB_SRC="$(cd "$XUB_SRC" && pwd)"
 export XUB_SRC
 

@@ -1238,6 +1238,16 @@ to fail.
   (`--overlay-stress`), confirmed to fail before the fix (34 exhaustion
   messages, failing at block 146282/147200 = 571.4 MiB) and to pass after.
 
+### Vendored XTIDE Universal BIOS r638 source (user-decided, 2026-12-25)
+
+Recursive `wget` fetches from `xtideuniversalbios.org` triggered IP firewall
+drops that hung CI jobs for 2+ hours. The owner decided on 2026-12-25 to
+vendor the pinned GPL-2.0-or-later XTIDE Universal BIOS r638 assembly source
+tree under `extern/xub-r638/` (174 source/license files, tree SHA-256
+`d23d621f...`, still assembled from source with `nasm` and never committed
+as a binary). `XUB_SRC`, `-Dxub_src`, and `.github/workflows/chimera.yml`
+now default to `extern/xub-r638`.
+
 **Next, in order**
 
 1. GLaBIOS on the IBM PC and XT, once a built JWasm is in

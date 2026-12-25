@@ -1,13 +1,11 @@
 # The XTIDE Universal BIOS the core carries (waterbox/xtide-bios/build.sh).
-# It is GPL-2.0-or-later (its license.txt), from the project's own Subversion
-# repository. Fetch that revision with:
-#   url='https://www.xtideuniversalbios.org/svn/xtideuniversalbios/!svn/bc/638/trunk'
-#   for d in XTIDE_Universal_BIOS Assembly_Library; do
-#     wget -r -np -nH --cut-dirs=6 -R 'index.html*' -e robots=off "$url/$d/"; done
-# in an empty folder. The server refuses Assembly_Library/Inc/Menu.inc (403),
-# which the build does not use, so wget ends with exit status 8; the tree is
-# still the one pinned. build.sh checks the tree against the hash below
-# (sha256 of `sha256sum` over the sorted files of XTIDE_Universal_BIOS/Inc,
-# XTIDE_Universal_BIOS/Src, Assembly_Library/Inc and Assembly_Library/Src).
+# It is GPL-2.0-or-later (gpl-2.0.txt), from the project's Subversion
+# repository at revision 638, vendored as assembly source under extern/xub-r638
+# (user-decided, 2026-12-25) so builds and CI do not depend on recursive HTTP
+# scraping of xtideuniversalbios.org (which rate-limits/blackholes CI IPs).
+# build.sh builds the 8 KB ROMs from source with nasm and checks the tree
+# against the hash below (sha256 of `sha256sum` over the sorted files of
+# XTIDE_Universal_BIOS/Inc, XTIDE_Universal_BIOS/Src, Assembly_Library/Inc
+# and Assembly_Library/Src).
 revision 638
 tree d23d621f60ba869ba2a70323e1ced54aa2603e2005da4ad48cdd9c717829947a

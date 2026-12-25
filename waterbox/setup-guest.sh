@@ -82,7 +82,7 @@ EOF
 # not when it is a submodule inside one (extern/cores/*)
 # The XTIDE Universal BIOS's source (XUB_SRC): the ROM the core carries is
 # built from it (meson.build, waterbox/xtide-bios).
-[ -n "${XUB_SRC:-}" ] || { echo "say where the XTIDE Universal BIOS r638 is: XUB_SRC=<folder> (waterbox/xtide-bios/xub.ref)" >&2; exit 2; }
+XUB_SRC="${XUB_SRC:-$root/extern/xub-r638}"
 xub="$(cd "$XUB_SRC" && pwd)"
 meson setup "$root/build/meson-guest" "$root" --cross-file "$cross" "-Dminibox_dir=$mb" "-Dxub_src=$xub" "$@" 2>/dev/null \
 	|| meson setup --reconfigure "$root/build/meson-guest" "$root" --cross-file "$cross" "-Dminibox_dir=$mb" "-Dxub_src=$xub" "$@"

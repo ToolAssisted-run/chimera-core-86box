@@ -30,7 +30,7 @@ root="$(cd "$here/.." && pwd)"
 [ -n "${CHIMERA_ROOT:-}" ] || { echo "say where Chimera is: CHIMERA_ROOT=<chimera checkout>" >&2; exit 2; }
 chimera_root="$(cd "$CHIMERA_ROOT" && pwd)"
 mb="${MINIBOX_DIR:-$chimera_root/extern/chimera-common-minibox}"
-[ -n "${XUB_SRC:-}" ] || { echo "say where the XTIDE Universal BIOS r638 is: XUB_SRC=<folder> (waterbox/xtide-bios/xub.ref)" >&2; exit 2; }
+XUB_SRC="${XUB_SRC:-$root/extern/xub-r638}"
 XUB_SRC="$(cd "$XUB_SRC" && pwd)"
 export XUB_SRC
 work="$root/build/gate"
