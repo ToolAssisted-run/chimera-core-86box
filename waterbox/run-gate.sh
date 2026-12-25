@@ -392,10 +392,11 @@ else
 fi
 # negative control: on the host's clock (as upstream reads it, the native
 # build's CHIMERA_86BOX_HOST_CLOCK) two runs a second apart differ - the
-# BIOS screen shows the time it was switched on at
-CHIMERA_86BOX_HOST_CLOCK=1 native_run $xi --frames 600 --digests "$work/host1.dig" > /dev/null
+# BIOS screen shows the time it was switched on at (the ones digit of
+# seconds lands at frame 601, so run past it)
+CHIMERA_86BOX_HOST_CLOCK=1 native_run $xi --frames 620 --digests "$work/host1.dig" > /dev/null
 sleep 1.2
-CHIMERA_86BOX_HOST_CLOCK=1 native_run $xi --frames 600 --digests "$work/host2.dig" > /dev/null
+CHIMERA_86BOX_HOST_CLOCK=1 native_run $xi --frames 620 --digests "$work/host2.dig" > /dev/null
 if [ -s "$work/host1.dig" ] && ! cmp -s "$work/host1.dig" "$work/host2.dig"; then
 	report PASS "virtual time: on the host's clock the runs differ" "negative control"
 else
