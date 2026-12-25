@@ -1214,6 +1214,30 @@ game legs were seen to). `XUB_SRC` is needed by every build; without
   card's mixer.
 - Windows (the same package; the frontend test on Windows was not run).
 
+### Disk overlay slab pool and 8 GiB mmap arena (2026-12-25)
+
+Chimera issue 882 (same root cause as issue 878 in `chimera-core-pcbox`):
+installing Windows XP writes hundreds of megabytes to the writable disk
+overlay (`waterbox/chimera-overlay.c`). Previously, each newly dirtied
+4 KiB block called `malloc(4096)`, which musl's allocator routed through
+its small-heap bins and `__expand_heap`'s exponentially growing `mmap`
+requests (up to 256-512 MiB chunks), exhausting the 1024 MiB `mmap` arena
+with free memory still left and causing `scsi_cdrom_buf_alloc`'s `realloc`
+to fail.
+
+- `waterbox/chimera-overlay.c` now carves 4 KiB blocks from 1 MiB slabs
+  (`SLAB_BLOCKS = 256`, mapped directly by musl), skips allocating blocks
+  when written bytes already match the read-only seed (such as zero-fills),
+  copies written blocks directly on read, reads only the requested range
+  for unwritten reads, and disables `fopencookie` stdio buffering (`_IONBF`).
+- `tools/gen-config.py` and `waterbox/waterbox.config` raise the `mmap`
+  arena in `memoryLayoutMiB` from 1024 MiB to 8192 MiB (virtual address
+  space committed only as pages are touched).
+- `waterbox/run-gate.sh` adds a 575 MiB write + zero-write non-allocation +
+  `realloc` + readback regression test inside a 600 MiB test arena
+  (`--overlay-stress`), confirmed to fail before the fix (34 exhaustion
+  messages, failing at block 146282/147200 = 571.4 MiB) and to pass after.
+
 **Next, in order**
 
 1. GLaBIOS on the IBM PC and XT, once a built JWasm is in

@@ -343,6 +343,26 @@ else
 	report FAIL "disks: sectors written read back" "floppy write AX=$w_status, read AX=$r_status, word=$w_word; hard disk status=$hd_status word=$hd_word"
 fi
 
+# Heavy disk writes (Chimera issue #882, twin of #878): waterbox/chimera-overlay.c
+# carves 4 KiB blocks from 1 MiB slabs so musl maps them directly instead of
+# driving __expand_heap's exponential mmap step up to 512 MiB chunks, and
+# memoryLayoutMiB reserves at least 8192 MiB for the mmap arena.
+mmap_mib=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["memoryLayoutMiB"][4])' "$here/waterbox.config")
+python3 - "$here/waterbox.config" "$work/overlay-600.config" "$work/overlay-stress.img" <<'PY'
+import json, sys
+d = json.load(open(sys.argv[1]))
+d["memoryLayoutMiB"] = [64, 4, 16, 64, 600]
+json.dump(d, open(sys.argv[2], "w"))
+open(sys.argv[3], "wb").write(bytes(4096))
+PY
+if [ "${mmap_mib:-0}" -ge 8192 ] \
+   && "$rw" "$wbx" "$work/overlay-600.config" --file "hdd=$work/overlay-stress.img" --overlay-stress 575 > "$work/overlay-stress.log" 2>&1 \
+   && ! grep -q "exhausted" "$work/overlay-stress.log"; then
+	report PASS "disks: heavy writes use 1 MiB slabs inside 8 GiB arena" "mmap arena ${mmap_mib} MiB; 575 MiB of 4 KiB overlay writes + realloc + readback fit cleanly inside a 600 MiB test arena"
+else
+	report FAIL "disks: heavy writes use 1 MiB slabs inside 8 GiB arena" "mmap=${mmap_mib:-?} MiB; $(tail -2 "$work/overlay-stress.log" | tr '\n' ' ') (build/gate/overlay-stress.log)"
+fi
+
 # ------------------------------------------------------------ 3b. sound
 # The probe plays one held note on an AdLib's FM chip. 86Box hands FM over as
 # a stream of its own at 49716 Hz, which the core converts and adds to the

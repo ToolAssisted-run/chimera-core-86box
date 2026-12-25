@@ -158,6 +158,7 @@ static int read_layout(const char *config, mb_memory_layout_template *l)
 }
 
 static const char *g_roms;
+static int g_overlay_stress_mib;
 #define MAX_FILES 32
 static const char *g_slot[MAX_FILES], *g_path[MAX_FILES];
 static int g_files;
@@ -166,6 +167,10 @@ static int own_option(const char *name, const char *value)
 {
 	if (!strcmp(name, "--roms")) {
 		g_roms = value;
+		return 1;
+	}
+	if (!strcmp(name, "--overlay-stress")) {
+		g_overlay_stress_mib = atoi(value);
 		return 1;
 	}
 	if (!strcmp(name, "--file")) {
@@ -259,6 +264,16 @@ int main(int argc, char **argv)
 	if (r.error_message[0]) {
 		fprintf(stderr, "run-wbx: activate: %s\n", (const char *)r.error_message);
 		return 2;
+	}
+
+	if (g_overlay_stress_mib > 0) {
+		if (g_files > 0)
+			mount_path("overlay_stress.img", g_path[0]);
+		int (*stress)(uint32_t) = (int (*)(uint32_t))proc("DebugOverlayStress");
+		const int rc = stress((uint32_t)g_overlay_stress_mib);
+		fflush(stdout);
+		fflush(stderr);
+		return rc;
 	}
 
 	/* on Linux the guest's calling convention is the host's: the exports are
